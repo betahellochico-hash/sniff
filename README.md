@@ -1,15 +1,23 @@
 # Sniffus Analytics Dashboard
 
-A small, local-only dashboard for analytics from the BUSCAR and Tahmeed websites. It displays page views, unique browsers, site clicks, WhatsApp redirects, and the fare included in booking requests.
+A mobile-friendly dashboard for BUSCAR and Tahmeed website page views, unique browsers, link clicks, WhatsApp redirects, and fares included in booking requests. It uses PostHog for the two travel sites and Vercel Web Analytics for visits to this dashboard.
 
-## Requirements
+## Deploy to Vercel
 
-- Node.js 18 or later
-- A PostHog project and a personal API key with **Query Read** permission
+1. Import `dansguru/sniffus` from GitHub into Vercel. Set the project root to the repository root. `vercel.json` configures Vercel to serve the `public` folder and deploy the `api` serverless functions; no build command is needed.
+2. Before exposing the dashboard, enable **Deployment Protection** in the Vercel project settings and require Vercel authentication for production and preview deployments. The dashboard API returns business analytics and must not be publicly accessible.
+3. In **Project Settings → Environment Variables**, add:
+   - `POSTHOG_PROJECT_ID`: your PostHog project ID.
+   - `POSTHOG_PERSONAL_API_KEY`: a personal API key with **Query Read** permission.
+   - `POSTHOG_APP_HOST`: `https://us.posthog.com` or `https://eu.posthog.com`, matching the project region.
+4. In the Vercel project, open **Analytics → Web Analytics** and enable it. Redeploy after enabling so Vercel can provide its analytics script endpoint.
+5. Deploy or redeploy the `main` branch.
 
-The dashboard uses Node.js built-in modules and does not require an `npm install`.
+The PostHog read key is used only by the serverless API functions. Never add it to a website config, client-side variable, or committed file. The public PostHog project token used by the BUSCAR and Tahmeed sites is a separate write-only ingestion key. Do not add the read key with a `NEXT_PUBLIC_` or other client-exposed prefix.
 
-## Configure
+## Run locally
+
+Requirements: Node.js 18 or later. No package installation is needed.
 
 1. Copy `.env.example` to `.env`:
 
@@ -17,28 +25,18 @@ The dashboard uses Node.js built-in modules and does not require an `npm install
    Copy-Item .env.example .env
    ```
 
-2. Set the values in `.env`:
+2. Add your PostHog personal API key to `.env`.
+3. Start the dashboard and open <http://127.0.0.1:4170>:
 
-   - `POSTHOG_PROJECT_ID`: your PostHog project ID.
-   - `POSTHOG_PERSONAL_API_KEY`: a personal API key with **Query Read** permission.
-   - `POSTHOG_APP_HOST`: `https://us.posthog.com` or `https://eu.posthog.com`, matching your project region.
-   - `PORT`: the local dashboard port; defaults to `4170`.
+   ```powershell
+   npm start
+   ```
 
-Keep `.env` private. It is excluded from Git; never commit the personal API key or put it in either website. The public PostHog project token used by the websites is for event ingestion and is separate from this read key.
-
-## Run locally
-
-```powershell
-npm start
-```
-
-Open <http://127.0.0.1:4170>. The server binds to the local computer only. Set `PORT` in `.env` if you need another port.
+The local server binds to `127.0.0.1`; Vercel serves the static dashboard and the `api/` serverless functions when deployed.
 
 ## Metrics and privacy
 
-- Visitors count distinct pseudonymous browser IDs that viewed a page; they are not verified individual people.
-- Booking value is the exact fare sent in a WhatsApp booking request, not confirmed bookings or collected revenue. Support redirects are not included in booking value.
-- The dashboard reports aggregated PostHog data and a limited list of recent event properties.
-- Passenger names, phone numbers, IDs, full booking messages, and payment details are not sent to analytics. PostHog person profiles and GeoIP are disabled.
-
-Do not expose this local dashboard to an untrusted network. If the deployment model changes, add appropriate authentication and access controls before making it remotely accessible.
+- Visitors are distinct pseudonymous browser IDs that viewed a page, not verified individual people.
+- Booking value is the fare sent in a WhatsApp booking request, not confirmed bookings or collected revenue. Support redirects are excluded.
+- PostHog person profiles and GeoIP are disabled. Passenger names, phone numbers, IDs, full booking messages, and payment details are not sent to PostHog.
+- Vercel Web Analytics separately measures visits to the Sniffus dashboard; it does not replace the PostHog metrics for BUSCAR and Tahmeed.

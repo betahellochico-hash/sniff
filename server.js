@@ -2,8 +2,9 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
-const root = __dirname;
-const publicFiles = new Set(['index.html', 'dashboard.js', 'styles.css']);
+const projectRoot = __dirname;
+const root = path.join(projectRoot, 'public');
+const publicFiles = new Set(['index.html', 'dashboard.js', 'styles.css', 'vercel-analytics.js']);
 const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -12,7 +13,7 @@ const mimeTypes = {
 };
 
 function loadEnvFile() {
-  const file = path.join(root, '.env');
+  const file = path.join(projectRoot, '.env');
   if (!fs.existsSync(file)) return;
 
   for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
@@ -212,13 +213,7 @@ function serveStatic(requestPath, response) {
   fs.createReadStream(file).pipe(response);
 }
 
-loadEnvFile();
-const port = Number(process.env.PORT || 4170);
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error('PORT must be a valid TCP port between 1 and 65535.');
-}
-
-const server = http.createServer(async (request, response) => {
+async function handleApiRequest(request, response) {
   const url = new URL(request.url, 'http://127.0.0.1');
   if (request.method !== 'GET') {
     sendJson(response, 405, { error: 'Method not allowed.' });
@@ -241,7 +236,7 @@ const server = http.createServer(async (request, response) => {
     const settings = getPostHogSettings();
     if (settings.missing.length) {
       sendJson(response, 503, {
-        error: 'Connect the dashboard to PostHog by completing the local .env setup.',
+        error: 'Connect the dashboard to PostHog by setting its server environment variables.',
         missing: settings.missing
       });
       return;
@@ -258,17 +253,37 @@ const server = http.createServer(async (request, response) => {
 
   if (url.pathname.startsWith('/api/')) {
     sendJson(response, 404, { error: 'API endpoint not found.' });
-    return;
+  }
+}
+
+if (require.main === module) {
+  loadEnvFile();
+  const port = Number(process.env.PORT || 4170);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT must be a valid TCP port between 1 and 65535.');
   }
 
-  serveStatic(url.pathname, response);
-});
+  const server = http.createServer(async (request, response) => {
+    const url = new URL(request.url, 'http://127.0.0.1');
+    if (url.pathname.startsWith('/api/')) {
+      await handleApiRequest(request, response);
+      return;
+    }
+    if (request.method !== 'GET') {
+      sendJson(response, 405, { error: 'Method not allowed.' });
+      return;
+    }
+    serveStatic(url.pathname, response);
+  });
 
-server.listen(port, '127.0.0.1', () => {
-  console.log(`Tahmeed + BUSCAR analytics dashboard: http://127.0.0.1:${port}`);
-});
+  server.listen(port, '127.0.0.1', () => {
+    console.log(`Tahmeed + BUSCAR analytics dashboard: http://127.0.0.1:${port}`);
+  });
 
-server.on('error', (error) => {
-  console.error('Dashboard server failed:', error);
-  process.exitCode = 1;
-});
+  server.on('error', (error) => {
+    console.error('Dashboard server failed:', error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { handleApiRequest };

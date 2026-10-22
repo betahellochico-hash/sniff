@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Private local analytics dashboard for Tahmeed Kenya and BUSCAR.">
+  <meta name="description" content="Analytics dashboard for Tahmeed Kenya and BUSCAR.">
   <title>Site Analytics | Tahmeed + BUSCAR</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="vercel-analytics.js" defer></script>
   <script src="dashboard.js" defer></script>
 </head>
 <body>
@@ -36,11 +37,10 @@
       <div>
         <p class="eyebrow">SETUP REQUIRED</p>
         <h2>Connect the free PostHog project</h2>
-        <p>Website events are anonymous. The project write key belongs in each website config; the private read key stays only in this computer’s dashboard <code>.env</code>.</p>
+        <p>Website events are anonymous. The project write key belongs in each website config; the private read key belongs only in the dashboard server environment.</p>
         <ol>
-          <li>The public PostHog project token is configured on both websites. The dashboard is set to project ID <code>681736</code>.</li>
-          <li>Create a personal API key with <strong>Query Read</strong> permission and add it as <code>POSTHOG_PERSONAL_API_KEY</code> in the dashboard folder’s local <code>.env</code> file. Never put this personal key in either website.</li>
-          <li>Build both websites, then restart this dashboard.</li>
+          <li>Set <code>POSTHOG_PROJECT_ID</code> and <code>POSTHOG_PERSONAL_API_KEY</code> in the Vercel project environment. Use a PostHog personal API key with <strong>Query Read</strong> permission. Never put this personal key in either website.</li>
+          <li>Build both websites and deploy their updates so new events appear in the dashboard.</li>
         </ol>
         <p class="privacy-note">Only pseudonymous browser IDs, page views, link/button clicks, WhatsApp redirects, route, and fare are collected; PostHog person profiles and GeoIP are disabled. Passenger names, phone numbers, IDs, booking messages, and payment details are not sent.</p>
       </div>
@@ -98,7 +98,7 @@
         </table>
       </div>
     </section>
-    <footer><span>Dashboard is bound to this computer only.</span><span>Analytics and booking fare totals are stored in PostHog.</span></footer>
+    <footer><span>Sniffus analytics dashboard.</span><span>Travel-site analytics and fare totals are stored in PostHog.</span></footer>
   </main>
 </body>
 </html>
