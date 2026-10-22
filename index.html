@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Private local analytics dashboard for Tahmeed Kenya and BUSCAR.">
+  <title>Site Analytics | Tahmeed + BUSCAR</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <main class="dashboard">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">+</div>
+        <div class="brand-copy">
+          <p class="eyebrow">TRAVEL • DIGITAL PERFORMANCE</p>
+          <h1>Overview</h1>
+          <p class="subheading">Tahmeed Kenya <span aria-hidden="true">·</span> BUSCAR</p>
+        </div>
+      </div>
+      <div class="controls" aria-label="Dashboard controls">
+        <label class="sr-only" for="dateRange">Reporting period</label>
+        <select id="dateRange" aria-label="Reporting period">
+          <option value="7">7 days</option>
+          <option value="30" selected>30 days</option>
+          <option value="90">90 days</option>
+        </select>
+        <button id="refreshButton" type="button" aria-label="Refresh analytics" title="Refresh analytics"><span class="refresh-icon" aria-hidden="true">↻</span><span>Refresh</span></button>
+      </div>
+    </header>
+
+    <p id="statusMessage" class="status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span class="status-copy">Checking PostHog connection…</span></p>
+
+    <section id="setupPanel" class="panel setup-panel" hidden>
+      <div>
+        <p class="eyebrow">SETUP REQUIRED</p>
+        <h2>Connect the free PostHog project</h2>
+        <p>Website events are anonymous. The project write key belongs in each website config; the private read key stays only in this computer’s dashboard <code>.env</code>.</p>
+        <ol>
+          <li>The public PostHog project token is configured on both websites. The dashboard is set to project ID <code>681736</code>.</li>
+          <li>Create a personal API key with <strong>Query Read</strong> permission and add it as <code>POSTHOG_PERSONAL_API_KEY</code> in the dashboard folder’s local <code>.env</code> file. Never put this personal key in either website.</li>
+          <li>Build both websites, then restart this dashboard.</li>
+        </ol>
+        <p class="privacy-note">Only pseudonymous browser IDs, page views, link/button clicks, WhatsApp redirects, route, and fare are collected; PostHog person profiles and GeoIP are disabled. Passenger names, phone numbers, IDs, booking messages, and payment details are not sent.</p>
+      </div>
+    </section>
+
+    <section class="metric-grid" aria-label="Combined site metrics">
+      <article class="metric-card metric-views">
+        <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+        <span class="metric-label">Page views</span><strong id="totalPageViews" data-count-format="number">—</strong><small>Across both websites</small>
+      </article>
+      <article class="metric-card metric-clicks">
+        <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 3 13 10-6 .7-3 6.3L5 3Z"/></svg></span>
+        <span class="metric-label">Site clicks</span><strong id="totalClicks" data-count-format="number">—</strong><small>Links and buttons</small>
+      </article>
+      <article class="metric-card metric-whatsapp">
+        <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5Z"/><path d="M9 9c.5 2 2 3.5 4 4l1-1 2 1c-.3 1.5-1.4 2-2.5 2-3.2-.6-6-3.4-6.5-6.5C7 7.4 7.5 6.3 9 6l1 2-1 1Z"/></svg></span>
+        <span class="metric-label">WhatsApp redirects</span><strong id="totalWhatsApp" data-count-format="number">—</strong><small>Booking and support chats</small>
+      </article>
+      <article class="metric-card metric-value">
+        <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span>
+        <span class="metric-label">Booking value sent</span><strong id="totalBookingValue" data-count-format="currency">—</strong><small>Fare totals in booking requests</small>
+      </article>
+      <article class="metric-card metric-visitors">
+        <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"/></svg></span>
+        <span class="metric-label">Visitors</span><strong id="totalVisitors" data-count-format="number">—</strong><small>Unique browsers · selected period</small>
+      </article>
+    </section>
+
+    <section class="two-column">
+      <article class="panel">
+        <div class="section-heading"><div><p class="eyebrow">SITE COMPARISON</p><h2>Performance by website</h2><p class="section-description">See which site is bringing visitors and booking requests.</p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Website</th><th>Visitors</th><th>Views</th><th>Clicks</th><th>WhatsApp</th><th>Booking value</th></tr></thead>
+            <tbody id="siteRows"><tr><td colspan="6" class="empty">Waiting for analytics data.</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+      <article class="panel">
+        <div class="section-heading"><div><p class="eyebrow">BOOKING ACTIVITY</p><h2>Fare sent over time</h2><p class="section-description">Daily value of fares shared in WhatsApp requests.</p></div></div>
+        <div class="chart-scroll">
+          <div id="dailyChart" class="chart" role="img" aria-label="Daily booking fare totals for both websites"></div>
+          <div class="chart-axis" aria-hidden="true"></div>
+        </div>
+        <div class="chart-legend"><span><i class="dot buscar"></i> BUSCAR</span><span><i class="dot tahmeed"></i> TAHMEED</span><span class="chart-hint">Swipe to explore days</span></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading event-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Recent activity</h2><p class="section-description">Latest interactions from both websites.</p></div><span id="eventCount" class="muted"></span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Website</th><th>Event</th><th>Page / route</th><th>Fare (KES)</th></tr></thead>
+          <tbody id="eventRows"><tr><td colspan="5" class="empty">No events loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <footer><span>Dashboard is bound to this computer only.</span><span>Analytics and booking fare totals are stored in PostHog.</span></footer>
+  </main>
+</body>
+</html>
