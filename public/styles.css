@@ -75,6 +75,7 @@ code { padding: 2px 4px; border-radius: 4px; background: #edf2ed; font-family: C
 .metric-card strong { align-self: end; margin-top: 6px; color: var(--ink); font-size: clamp(25px, 2.4vw, 31px); font-variant-numeric: tabular-nums; font-weight: 730; letter-spacing: -1px; }
 .metric-value strong { font-size: clamp(21px, 2vw, 28px); }
 .metric-card small { color: #98a29b; font-size: 9px; line-height: 1.4; }
+.metric-note { margin: -5px 0 15px; color: #7b8980; font-size: 10px; line-height: 1.5; }
 
 .two-column { display: grid; grid-template-columns: 1.04fr .96fr; gap: 15px; }
 .two-column > .panel { min-width: 0; }
@@ -171,6 +172,15 @@ footer { padding: 8px 2px; color: #99a39c; font-size: 9px; }
   #siteRows td:nth-last-child(1) { grid-column: 1 / -1; }
   #siteRows td.empty { display: block; grid-column: 1 / -1; text-align: center; }
   #siteRows td.empty::before { content: none; }
+
+  .detail-grid { gap: 0; }
+  .detail-grid .table-wrap table, .detail-grid .table-wrap tbody { display: block; width: 100%; }
+  .detail-grid thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .detail-grid tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin: 0 0 8px; padding: 8px 10px; border: 1px solid #edf0eb; border-radius: 10px; background: #fcfdfa; }
+  .detail-grid tbody td { min-width: 0; padding: 6px 0; overflow-wrap: anywhere; border: 0; white-space: normal; font-size: 9px; }
+  .detail-grid tbody td::before { display: block; margin-bottom: 3px; color: #98a299; content: attr(data-label); font-size: 7px; font-weight: 750; letter-spacing: .4px; text-transform: uppercase; }
+  .detail-grid tbody td.empty { display: block; grid-column: 1 / -1; text-align: center; }
+  .detail-grid tbody td.empty::before { content: none; }
 
   .chart { width: max(100%, calc(var(--chart-days, 30) * 20px)); height: 158px; }
   .chart-axis { width: max(100%, calc(var(--chart-days, 30) * 20px)); }

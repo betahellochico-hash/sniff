@@ -76,7 +76,7 @@ async function readAnalytics(settings, days) {
   const eventFilter = `event IN ('page_view', 'site_click', 'whatsapp_redirect')`;
   const commonFilter = `${rangeFilter} AND ${siteFilter} AND ${eventFilter}`;
 
-  const [daily, visitors, recent] = await Promise.all([
+  const [daily, visitors, recent, browsers, popularClicks] = await Promise.all([
     runQuery(settings, `
       SELECT
         toDate(timestamp) AS day,
@@ -113,6 +113,30 @@ async function readAnalytics(settings, days) {
       WHERE ${commonFilter}
       ORDER BY timestamp DESC
       LIMIT 50
+    `),
+    runQuery(settings, `
+      SELECT
+        properties.site AS site,
+        if(empty(properties.$browser), 'Unknown browser', properties.$browser) AS browser,
+        countIf(event = 'page_view') AS page_views,
+        uniqIf(distinct_id, event = 'page_view') AS visitors
+      FROM events
+      WHERE ${commonFilter}
+      GROUP BY site, browser
+      ORDER BY page_views DESC
+      LIMIT 30
+    `),
+    runQuery(settings, `
+      SELECT
+        properties.site AS site,
+        if(empty(properties.click_label), if(empty(properties.source), 'Unlabeled click', properties.source), properties.click_label) AS click_label,
+        properties.page_path AS page_path,
+        count() AS clicks
+      FROM events
+      WHERE ${commonFilter} AND event = 'site_click'
+      GROUP BY site, click_label, page_path
+      ORDER BY clicks DESC
+      LIMIT 30
     `)
   ]);
 
@@ -151,7 +175,7 @@ async function readAnalytics(settings, days) {
     summaryBySite.set(site, summary);
   }
 
-  return { summary: [...summaryBySite.values()], daily, recent };
+  return { summary: [...summaryBySite.values()], daily, recent, browsers, popular_clicks: popularClicks };
 }
 
 function sendJson(response, status, data) {

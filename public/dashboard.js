@@ -62,6 +62,8 @@
     let uniqueVisitors = 0;
 
     $('siteRows').replaceChildren();
+    $('browserRows').replaceChildren();
+    $('clickRows').replaceChildren();
     for (const site of sites) {
       const values = summary[site] || {};
       const row = document.createElement('tr');
@@ -86,6 +88,7 @@
       clicks += Number(values.clicks) || 0;
       whatsappClicks += Number(values.whatsapp_clicks) || 0;
       bookingValue += Number(values.booking_value_kes) || 0;
+      // These are site-level distinct browsers; the same browser on both sites is counted twice.
       uniqueVisitors += Number(values.unique_visitors) || 0;
     }
 
@@ -94,6 +97,42 @@
     animateMetric($('totalWhatsApp'), whatsappClicks, 'number');
     animateMetric($('totalBookingValue'), bookingValue, 'currency');
     animateMetric($('totalVisitors'), uniqueVisitors, 'number');
+  }
+
+  function renderBreakdowns(browsers, clicks) {
+    const browserBody = $('browserRows');
+    browserBody.replaceChildren();
+    for (const item of browsers || []) {
+      const row = document.createElement('tr');
+      const values = [
+        ['Website', String(item.site || '').toUpperCase()],
+        ['Browser', item.browser || 'Unknown browser'],
+        ['Visitors', formatter.format(Number(item.visitors) || 0)],
+        ['Views', formatter.format(Number(item.page_views) || 0)]
+      ];
+      values.forEach(([label, value]) => {
+        const cell = document.createElement('td'); cell.textContent = value; cell.dataset.label = label; row.append(cell);
+      });
+      browserBody.append(row);
+    }
+    if (!browserBody.children.length) browserBody.innerHTML = '<tr><td colspan="4" class="empty">No browser data in this period.</td></tr>';
+
+    const clickBody = $('clickRows');
+    clickBody.replaceChildren();
+    for (const item of clicks || []) {
+      const row = document.createElement('tr');
+      const values = [
+        ['Website', String(item.site || '').toUpperCase()],
+        ['Link or button', item.click_label || 'Unlabeled click'],
+        ['Page', item.page_path || '—'],
+        ['Clicks', formatter.format(Number(item.clicks) || 0)]
+      ];
+      values.forEach(([label, value]) => {
+        const cell = document.createElement('td'); cell.textContent = value; cell.dataset.label = label; row.append(cell);
+      });
+      clickBody.append(row);
+    }
+    if (!clickBody.children.length) clickBody.innerHTML = '<tr><td colspan="4" class="empty">No labeled clicks in this period.</td></tr>';
   }
 
   function renderChart(rows, days) {
@@ -222,6 +261,7 @@
         throw new Error(data.error || `Analytics request failed (${response.status}).`);
       }
       renderSummary(data.summary);
+      renderBreakdowns(data.browsers, data.popular_clicks);
       renderChart(data.daily, days);
       renderEvents(data.recent);
       setStatus('Connected to PostHog. Booking value is summed from fares sent in WhatsApp requests.', 'success');

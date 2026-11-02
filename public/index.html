@@ -65,9 +65,10 @@
       </article>
       <article class="metric-card metric-visitors">
         <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"/></svg></span>
-        <span class="metric-label">Visitors</span><strong id="totalVisitors" data-count-format="number">—</strong><small>Unique browsers · selected period</small>
+        <span class="metric-label">Site visitors</span><strong id="totalVisitors" data-count-format="number">—</strong><small>Unique browsers counted per website</small>
       </article>
     </section>
+    <p class="metric-note">Top figures combine BUSCAR and TAHMEED. Site visitors are added across both sites, so a browser visiting both may count once for each.</p>
 
     <section class="two-column">
       <article class="panel">
@@ -86,6 +87,17 @@
           <div class="chart-axis" aria-hidden="true"></div>
         </div>
         <div class="chart-legend"><span><i class="dot buscar"></i> BUSCAR</span><span><i class="dot tahmeed"></i> TAHMEED</span><span class="chart-hint">Swipe to explore days</span></div>
+      </article>
+    </section>
+
+    <section class="two-column detail-grid" aria-label="Browser and click breakdowns">
+      <article class="panel">
+        <div class="section-heading"><div><p class="eyebrow">AUDIENCE</p><h2>Browsers by website</h2><p class="section-description">Page views and unique browsers, kept separate for each site.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Website</th><th>Browser</th><th>Visitors</th><th>Views</th></tr></thead><tbody id="browserRows"><tr><td colspan="4" class="empty">Waiting for analytics data.</td></tr></tbody></table></div>
+      </article>
+      <article class="panel">
+        <div class="section-heading"><div><p class="eyebrow">CLICK DETAILS</p><h2>Most clicked links and buttons</h2><p class="section-description">Click label, page, and site show what people interacted with.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Website</th><th>Link or button</th><th>Page</th><th>Clicks</th></tr></thead><tbody id="clickRows"><tr><td colspan="4" class="empty">Waiting for analytics data.</td></tr></tbody></table></div>
       </article>
     </section>
 
