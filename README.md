@@ -1,6 +1,6 @@
 # Sniffus Analytics Dashboard
 
-A mobile-friendly dashboard for BUSCAR and Tahmeed website page views, unique browsers, link clicks, WhatsApp redirects, and fares included in booking requests. It uses PostHog for the two travel sites and Vercel Web Analytics for visits to this dashboard.
+A mobile-friendly dashboard for BUSCAR, Tahmeed, and Jambojet page views, unique browsers, and individual booking request amounts. It uses PostHog for the travel sites and Vercel Web Analytics for visits to this dashboard. Ordinary link and button clicks are not tracked.
 
 ## Deploy to Vercel
 
@@ -13,7 +13,7 @@ A mobile-friendly dashboard for BUSCAR and Tahmeed website page views, unique br
 4. In the Vercel project, open **Analytics → Web Analytics** and enable it. Redeploy after enabling so Vercel can provide its analytics script endpoint.
 5. Deploy or redeploy the `main` branch.
 
-The PostHog read key is used only by the serverless API functions. Never add it to a website config, client-side variable, or committed file. The public PostHog project token used by the BUSCAR and Tahmeed sites is a separate write-only ingestion key. Do not add the read key with a `NEXT_PUBLIC_` or other client-exposed prefix.
+The PostHog read key is used only by the serverless API functions. Never add it to a website config, client-side variable, or committed file. The public PostHog project token used by the BUSCAR, Tahmeed, and Jambojet sites is a separate write-only ingestion key. Do not add the read key with a `NEXT_PUBLIC_` or other client-exposed prefix.
 
 ## Run locally
 
@@ -37,6 +37,8 @@ The local server binds to `127.0.0.1`; Vercel serves the static dashboard and th
 ## Metrics and privacy
 
 - Visitors are distinct pseudonymous browser IDs that viewed a page, not verified individual people.
-- Booking value is the fare sent in a WhatsApp booking request, not confirmed bookings or collected revenue. Support redirects are excluded.
+- Each booking request with a fare is listed separately with its amount and route; totals sum those individual amounts. These are requested booking values, not confirmed bookings or collected revenue.
+- Jambojet booking values are captured when a visitor clicks Pay to send a booking request. The amount is recorded in KES even when the booking page displays USD.
+- Generic link/button clicks and support-only WhatsApp redirects are not recorded.
 - PostHog person profiles and GeoIP are disabled. Passenger names, phone numbers, IDs, full booking messages, and payment details are not sent to PostHog.
-- Vercel Web Analytics separately measures visits to the Sniffus dashboard; it does not replace the PostHog metrics for BUSCAR and Tahmeed.
+- Vercel Web Analytics separately measures visits to the Sniffus dashboard; it does not replace the PostHog metrics for the travel websites.

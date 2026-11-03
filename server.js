@@ -72,18 +72,25 @@ async function runQuery(settings, query) {
 
 async function readAnalytics(settings, days) {
   const rangeFilter = `timestamp >= now() - INTERVAL ${days} DAY`;
-  const siteFilter = `properties.site IN ('buscar', 'tahmeed')`;
-  const eventFilter = `event IN ('page_view', 'site_click', 'whatsapp_redirect')`;
+  const siteFilter = `properties.site IN ('buscar', 'tahmeed', 'jambojet')`;
+  const eventFilter = `event IN ('page_view', 'whatsapp_redirect', 'booking_request')`;
   const commonFilter = `${rangeFilter} AND ${siteFilter} AND ${eventFilter}`;
 
-  const [daily, visitors, recent, browsers, popularClicks] = await Promise.all([
+  const [daily, visitors, recent, browsers] = await Promise.all([
     runQuery(settings, `
       SELECT
         toDate(timestamp) AS day,
         properties.site AS site,
         event,
         count() AS event_count,
-        sumIf(toFloatOrZero(properties.fare_kes), event = 'whatsapp_redirect') AS booking_value_kes
+        countIf(
+          event IN ('whatsapp_redirect', 'booking_request')
+          AND toFloatOrZero(properties.fare_kes) > 0
+        ) AS booking_count,
+        sumIf(
+          toFloatOrZero(properties.fare_kes),
+          event IN ('whatsapp_redirect', 'booking_request')
+        ) AS booking_value_kes
       FROM events
       WHERE ${commonFilter}
       GROUP BY day, site, event
@@ -105,14 +112,14 @@ async function readAnalytics(settings, days) {
         properties.site AS site,
         event,
         properties.page_path AS page_path,
-        properties.click_label AS click_label,
-        properties.source AS source,
         properties.route AS route,
         properties.fare_kes AS fare_kes
       FROM events
       WHERE ${commonFilter}
+        AND event IN ('whatsapp_redirect', 'booking_request')
+        AND toFloatOrZero(properties.fare_kes) > 0
       ORDER BY timestamp DESC
-      LIMIT 50
+      LIMIT 1000
     `),
     runQuery(settings, `
       SELECT
@@ -125,37 +132,23 @@ async function readAnalytics(settings, days) {
       GROUP BY site, browser
       ORDER BY page_views DESC
       LIMIT 30
-    `),
-    runQuery(settings, `
-      SELECT
-        properties.site AS site,
-        if(empty(properties.click_label), if(empty(properties.source), 'Unlabeled click', properties.source), properties.click_label) AS click_label,
-        properties.page_path AS page_path,
-        count() AS clicks
-      FROM events
-      WHERE ${commonFilter} AND event = 'site_click'
-      GROUP BY site, click_label, page_path
-      ORDER BY clicks DESC
-      LIMIT 30
     `)
   ]);
 
   const summaryBySite = new Map();
   for (const row of daily) {
     const site = String(row.site);
-    if (!['buscar', 'tahmeed'].includes(site)) continue;
+    if (!['buscar', 'tahmeed', 'jambojet'].includes(site)) continue;
     const summary = summaryBySite.get(site) || {
       site,
       page_views: 0,
-      clicks: 0,
-      whatsapp_clicks: 0,
+      booking_requests: 0,
       booking_value_kes: 0
     };
     const eventCount = Number(row.event_count) || 0;
     if (row.event === 'page_view') summary.page_views += eventCount;
-    if (row.event === 'site_click') summary.clicks += eventCount;
-    if (row.event === 'whatsapp_redirect') {
-      summary.whatsapp_clicks += eventCount;
+    if (['whatsapp_redirect', 'booking_request'].includes(row.event)) {
+      summary.booking_requests += Number(row.booking_count) || 0;
       summary.booking_value_kes += Number(row.booking_value_kes) || 0;
     }
     summaryBySite.set(site, summary);
@@ -163,19 +156,18 @@ async function readAnalytics(settings, days) {
 
   for (const row of visitors) {
     const site = String(row.site);
-    if (!['buscar', 'tahmeed'].includes(site)) continue;
+    if (!['buscar', 'tahmeed', 'jambojet'].includes(site)) continue;
     const summary = summaryBySite.get(site) || {
       site,
       page_views: 0,
-      clicks: 0,
-      whatsapp_clicks: 0,
+      booking_requests: 0,
       booking_value_kes: 0
     };
     summary.unique_visitors = Number(row.unique_visitors) || 0;
     summaryBySite.set(site, summary);
   }
 
-  return { summary: [...summaryBySite.values()], daily, recent, browsers, popular_clicks: popularClicks };
+  return { summary: [...summaryBySite.values()], daily, recent, browsers };
 }
 
 function sendJson(response, status, data) {
