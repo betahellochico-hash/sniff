@@ -3,104 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Booking-value analytics for Tahmeed Kenya, BUSCAR, and Jambojet.">
-  <title>Booking Analytics | Travel Websites</title>
+  <meta name="description" content="Anonymous website visits for Intercape.">
+  <title>Website Visits | Intercape</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="vercel-analytics.js" defer></script>
   <script src="dashboard.js" defer></script>
 </head>
 <body>
   <main class="dashboard">
     <header class="topbar">
-      <div class="brand-block">
-        <div class="brand-mark" aria-hidden="true">+</div>
-        <div class="brand-copy">
-          <p class="eyebrow">TRAVEL • DIGITAL PERFORMANCE</p>
-          <h1>Overview</h1>
-          <p class="subheading">Tahmeed Kenya <span aria-hidden="true">·</span> BUSCAR <span aria-hidden="true">·</span> Jambojet</p>
-        </div>
-      </div>
-      <div class="controls" aria-label="Dashboard controls">
+      <div><p class="eyebrow">WEBSITE ANALYTICS</p><h1>Intercape website visits</h1><p class="subheading">Anonymous visitor and page visit counts</p></div>
+      <div class="controls">
         <label class="sr-only" for="dateRange">Reporting period</label>
-        <select id="dateRange" aria-label="Reporting period">
-          <option value="7">7 days</option>
-          <option value="30" selected>30 days</option>
-          <option value="90">90 days</option>
-        </select>
-        <button id="refreshButton" type="button" aria-label="Refresh analytics" title="Refresh analytics"><span class="refresh-icon" aria-hidden="true">↻</span><span>Refresh</span></button>
+        <select id="dateRange" aria-label="Reporting period"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select>
+        <button id="refreshButton" type="button">Refresh</button>
       </div>
     </header>
-
-    <p id="statusMessage" class="status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span class="status-copy">Checking PostHog connection…</span></p>
-
+    <p id="statusMessage" class="status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span class="status-copy">Connecting to analytics…</span></p>
     <section id="setupPanel" class="panel setup-panel" hidden>
-      <div>
-        <p class="eyebrow">SETUP REQUIRED</p>
-        <h2>Connect the free PostHog project</h2>
-        <p>Website events are anonymous. The project write key belongs in each website config; the private read key belongs only in the dashboard server environment.</p>
-        <ol>
-          <li>Set <code>POSTHOG_PROJECT_ID</code> and <code>POSTHOG_PERSONAL_API_KEY</code> in the Vercel project environment. Use a PostHog personal API key with <strong>Query Read</strong> permission. Never put this personal key in a website.</li>
-          <li>Deploy the BUSCAR, TAHMEED, and Jambojet websites with their analytics updates so new booking requests appear here.</li>
-        </ol>
-        <p class="privacy-note">Only pseudonymous browser IDs, page views, booking routes, and booking amounts are collected; ordinary link and button clicks are not tracked. PostHog person profiles and GeoIP are disabled. Passenger names, phone numbers, IDs, booking messages, and payment details are not sent.</p>
-      </div>
+      <p class="eyebrow">SETUP REQUIRED</p><h2>Connect the dashboard to PostHog</h2>
+      <p>Set <code>POSTHOG_PROJECT_ID</code> and <code>POSTHOG_PERSONAL_API_KEY</code> in the dashboard server environment. Use a Query Read key. Keep this private key on the server.</p>
     </section>
-
-    <section class="metric-grid" aria-label="Combined booking metrics">
-      <article class="metric-card metric-views">
-        <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></span>
-        <span class="metric-label">Page views</span><strong id="totalPageViews" data-count-format="number">—</strong><small>Across all three websites</small>
-      </article>
-      <article class="metric-card metric-bookings">
-        <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 3 13 10-6 .7-3 6.3L5 3Z"/></svg></span>
-        <span class="metric-label">Booking requests</span><strong id="totalBookings" data-count-format="number">—</strong><small>Requests with an amount</small>
-      </article>
-      <article class="metric-card metric-value">
-        <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span>
-        <span class="metric-label">Value requested</span><strong id="totalBookingValue" data-count-format="currency">—</strong><small>Sum of individual booking amounts</small>
-      </article>
-      <article class="metric-card metric-visitors">
-        <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"/></svg></span>
-        <span class="metric-label">Site visitors</span><strong id="totalVisitors" data-count-format="number">—</strong><small>Unique browsers, per website</small>
-      </article>
+    <section class="metric-grid" aria-label="Website visit totals">
+      <article class="metric-card"><span class="metric-label">Total page visits</span><strong id="totalPageViews">—</strong><small>Intercape page loads</small></article>
+      <article class="metric-card metric-visitors"><span class="metric-label">Unique visitors</span><strong id="totalVisitors">—</strong><small>Anonymous browsers for Intercape</small></article>
     </section>
-    <p class="metric-note">Value requested is not confirmed or collected revenue. Each booking request below shows its individual amount; the totals combine BUSCAR, TAHMEED, and Jambojet.</p>
-
-    <section class="two-column">
-      <article class="panel">
-        <div class="section-heading"><div><p class="eyebrow">SITE COMPARISON</p><h2>Booking value by website</h2><p class="section-description">Compare booking requests and their total requested value.</p></div></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Website</th><th>Visitors</th><th>Views</th><th>Bookings</th><th>Value requested</th></tr></thead>
-            <tbody id="siteRows"><tr><td colspan="5" class="empty">Waiting for analytics data.</td></tr></tbody>
-          </table>
-        </div>
-      </article>
-      <article class="panel">
-        <div class="section-heading"><div><p class="eyebrow">BOOKING ACTIVITY</p><h2>Value requested over time</h2><p class="section-description">Daily total of individual booking amounts.</p></div></div>
-        <div class="chart-scroll">
-          <div id="dailyChart" class="chart" role="img" aria-label="Daily booking amount totals for all three websites"></div>
-          <div class="chart-axis" aria-hidden="true"></div>
-        </div>
-        <div class="chart-legend"><span><i class="dot buscar"></i> BUSCAR</span><span><i class="dot tahmeed"></i> TAHMEED</span><span><i class="dot jambojet"></i> JAMBOJET</span><span class="chart-hint">Swipe to explore days</span></div>
-      </article>
-    </section>
-
-    <section class="panel" aria-label="Browser breakdown">
-      <div class="section-heading"><div><p class="eyebrow">AUDIENCE</p><h2>Browsers by website</h2><p class="section-description">Page views and unique browsers, kept separate for each site.</p></div></div>
-      <div class="table-wrap"><table><thead><tr><th>Website</th><th>Browser</th><th>Visitors</th><th>Views</th></tr></thead><tbody id="browserRows"><tr><td colspan="4" class="empty">Waiting for analytics data.</td></tr></tbody></table></div>
-    </section>
-
     <section class="panel">
-      <div class="section-heading event-heading"><div><p class="eyebrow">BOOKING VALUES</p><h2>Individual booking requests</h2><p class="section-description">Each value-bearing booking request is listed separately.</p></div><span id="eventCount" class="muted"></span></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Time</th><th>Website</th><th>Event</th><th>Page / route</th><th>Booking amount (KES)</th></tr></thead>
-          <tbody id="eventRows"><tr><td colspan="5" class="empty">No booking requests loaded.</td></tr></tbody>
-        </table>
-      </div>
+      <div class="section-heading"><div><p class="eyebrow">INTERCAPE</p><h2>Visits for this website</h2><p class="section-description">A browser ID is counted once during the selected period. This is an anonymous browser estimate, not a count of verified people.</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Website</th><th>Page visits</th><th>Unique visitors</th></tr></thead><tbody id="siteRows"><tr><td colspan="3" class="empty">Waiting for analytics data.</td></tr></tbody></table></div>
     </section>
-    <footer><span>Sniffus analytics dashboard.</span><span>Booking request amounts are stored separately and summed for totals.</span></footer>
+    <footer><span>Intercape page visits only.</span><span>Counts are based on anonymous browser IDs.</span></footer>
   </main>
 </body>
 </html>

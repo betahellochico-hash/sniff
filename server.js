@@ -4,7 +4,7 @@ const path = require('node:path');
 
 const projectRoot = __dirname;
 const root = path.join(projectRoot, 'public');
-const publicFiles = new Set(['index.html', 'dashboard.js', 'styles.css', 'vercel-analytics.js']);
+const publicFiles = new Set(['index.html', 'dashboard.js', 'styles.css']);
 const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -71,103 +71,26 @@ async function runQuery(settings, query) {
 }
 
 async function readAnalytics(settings, days) {
-  const rangeFilter = `timestamp >= now() - INTERVAL ${days} DAY`;
-  const siteFilter = `properties.site IN ('buscar', 'tahmeed', 'jambojet')`;
-  const eventFilter = `event IN ('page_view', 'whatsapp_redirect', 'booking_request')`;
-  const commonFilter = `${rangeFilter} AND ${siteFilter} AND ${eventFilter}`;
-
-  const [daily, visitors, recent, browsers] = await Promise.all([
-    runQuery(settings, `
-      SELECT
-        toDate(timestamp) AS day,
-        properties.site AS site,
-        event,
-        count() AS event_count,
-        countIf(
-          event IN ('whatsapp_redirect', 'booking_request')
-          AND toFloatOrZero(properties.fare_kes) > 0
-        ) AS booking_count,
-        sumIf(
-          toFloatOrZero(properties.fare_kes),
-          event IN ('whatsapp_redirect', 'booking_request')
-        ) AS booking_value_kes
-      FROM events
-      WHERE ${commonFilter}
-      GROUP BY day, site, event
-      ORDER BY day ASC
-      LIMIT 1000
-    `),
-    runQuery(settings, `
-      SELECT
-        properties.site AS site,
-        uniqIf(distinct_id, event = 'page_view') AS unique_visitors
-      FROM events
-      WHERE ${commonFilter}
-      GROUP BY site
-      LIMIT 10
-    `),
-    runQuery(settings, `
-      SELECT
-        timestamp,
-        properties.site AS site,
-        event,
-        properties.page_path AS page_path,
-        properties.route AS route,
-        properties.fare_kes AS fare_kes
-      FROM events
-      WHERE ${commonFilter}
-        AND event IN ('whatsapp_redirect', 'booking_request')
-        AND toFloatOrZero(properties.fare_kes) > 0
-      ORDER BY timestamp DESC
-      LIMIT 1000
-    `),
-    runQuery(settings, `
-      SELECT
-        properties.site AS site,
-        if(empty(properties.$browser), 'Unknown browser', properties.$browser) AS browser,
-        countIf(event = 'page_view') AS page_views,
-        uniqIf(distinct_id, event = 'page_view') AS visitors
-      FROM events
-      WHERE ${commonFilter}
-      GROUP BY site, browser
-      ORDER BY page_views DESC
-      LIMIT 30
-    `)
-  ]);
-
-  const summaryBySite = new Map();
-  for (const row of daily) {
-    const site = String(row.site);
-    if (!['buscar', 'tahmeed', 'jambojet'].includes(site)) continue;
-    const summary = summaryBySite.get(site) || {
-      site,
-      page_views: 0,
-      booking_requests: 0,
-      booking_value_kes: 0
-    };
-    const eventCount = Number(row.event_count) || 0;
-    if (row.event === 'page_view') summary.page_views += eventCount;
-    if (['whatsapp_redirect', 'booking_request'].includes(row.event)) {
-      summary.booking_requests += Number(row.booking_count) || 0;
-      summary.booking_value_kes += Number(row.booking_value_kes) || 0;
-    }
-    summaryBySite.set(site, summary);
-  }
-
-  for (const row of visitors) {
-    const site = String(row.site);
-    if (!['buscar', 'tahmeed', 'jambojet'].includes(site)) continue;
-    const summary = summaryBySite.get(site) || {
-      site,
-      page_views: 0,
-      booking_requests: 0,
-      booking_value_kes: 0
-    };
-    summary.unique_visitors = Number(row.unique_visitors) || 0;
-    summaryBySite.set(site, summary);
-  }
-
-  return { summary: [...summaryBySite.values()], daily, recent, browsers };
+  const rows = await runQuery(settings, `
+    SELECT
+      properties.site AS site,
+      countIf(event = 'page_view') AS page_views,
+      uniqExactIf(distinct_id, event = 'page_view') AS unique_visitors
+    FROM events
+    WHERE timestamp >= now() - INTERVAL ${days} DAY
+      AND properties.site = 'intercape'
+      AND event = 'page_view'
+    GROUP BY site
+    LIMIT 1
+  `);
+  const row = rows[0] || {};
+  return {
+    summary: [{
+      site: 'intercape',
+      page_views: Number(row.page_views) || 0,
+      unique_visitors: Number(row.unique_visitors) || 0
+    }]
+  };
 }
 
 function sendJson(response, status, data) {
@@ -293,7 +216,7 @@ if (require.main === module) {
   });
 
   server.listen(port, '127.0.0.1', () => {
-    console.log(`Tahmeed + BUSCAR analytics dashboard: http://127.0.0.1:${port}`);
+    console.log(`Intercape website visits dashboard: http://127.0.0.1:${port}`);
   });
 
   server.on('error', (error) => {
